@@ -1,0 +1,558 @@
+/* ==========================================================================
+   DIGITVISION — CHEQUE OCR & DOCUMENT ANALYSIS
+   Modern Atelier Theme (Warm Graphite, Terracotta, Sage)
+   Typography: Space Grotesk + Plus Jakarta Sans + JetBrains Mono
+   ========================================================================== */
+
+:root {
+    color-scheme: dark;
+
+    --chq-bg-base: #0f1013;
+    --chq-bg-surface: #16171b;
+    --chq-bg-surface-elevated: #1d1e24;
+    --chq-bg-subtle: #121316;
+
+    --chq-border: #24262e;
+    --chq-border-bright: #333642;
+    --chq-border-focus: #4d5162;
+
+    --chq-text-main: #f4f4f6;
+    --chq-text-muted: #9da1b0;
+    --chq-text-dim: #676a79;
+
+    --chq-accent: #d9683e;
+    --chq-accent-hover: #e5764d;
+    --chq-accent-soft: rgba(217, 104, 62, 0.12);
+    --chq-accent-border: rgba(217, 104, 62, 0.35);
+
+    --chq-sand: #d4974f;
+    --chq-green: #22c55e;
+    --chq-green-soft: rgba(34, 197, 94, 0.12);
+    --chq-amber: #f59e0b;
+    --chq-danger: #ef4444;
+
+    --chq-font-heading: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --chq-font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --chq-font-mono: "JetBrains Mono", Consolas, monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.25);
+    --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+body.cheque-scanner-body {
+    background-color: var(--chq-bg-base);
+    color: var(--chq-text-main);
+    font-family: var(--chq-font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   HEADER / TOPBAR
+   ========================================================================== */
+.chq-topbar {
+    height: 64px;
+    padding: 0 max(24px, 5vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--chq-bg-subtle);
+    border-bottom: 1px solid var(--chq-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.chq-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--chq-text-main);
+}
+
+.chq-brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--chq-accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    font-family: var(--chq-font-heading);
+    display: grid;
+    place-items: center;
+}
+
+.chq-brand-title {
+    font-size: 17px;
+    font-weight: 700;
+    font-family: var(--chq-font-heading);
+    letter-spacing: -0.3px;
+    color: var(--chq-text-main);
+}
+
+.chq-brand-title .accent {
+    color: var(--chq-accent);
+}
+
+.chq-badge-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    background: var(--chq-bg-surface-elevated);
+    border: 1px solid var(--chq-border-bright);
+    color: var(--chq-text-muted);
+    font-family: var(--chq-font-mono);
+    margin-left: 8px;
+}
+
+.chq-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--chq-bg-surface);
+    border: 1px solid var(--chq-border);
+    padding: 3px;
+    border-radius: var(--radius-md);
+}
+
+.chq-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--chq-text-muted);
+    background: transparent;
+    border: none;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.chq-nav-btn:hover {
+    color: var(--chq-text-main);
+}
+
+.chq-nav-btn.primary {
+    background: var(--chq-bg-surface-elevated);
+    color: var(--chq-text-main);
+    box-shadow: var(--shadow-subtle);
+}
+
+/* ==========================================================================
+   MAIN CONTAINER & HERO
+   ========================================================================== */
+.chq-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+}
+
+.chq-hero {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 28px;
+}
+
+.chq-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--chq-accent);
+    font-family: var(--chq-font-mono);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.chq-hero h1 {
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 700;
+    font-family: var(--chq-font-heading);
+    letter-spacing: -0.6px;
+    margin: 0 0 10px;
+    color: var(--chq-text-main);
+}
+
+.chq-hero p {
+    color: var(--chq-text-muted);
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0 auto;
+}
+
+/* ==========================================================================
+   TOOLBAR (Upload + Sample Cheques)
+   ========================================================================== */
+.chq-toolbar-card {
+    background: var(--chq-bg-surface);
+    border: 1px solid var(--chq-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-soft);
+}
+
+.chq-upload-cta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chq-file-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--chq-accent);
+    border: 1px solid var(--chq-accent);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.chq-file-btn:hover {
+    background: var(--chq-accent-hover);
+    border-color: var(--chq-accent-hover);
+    transform: translateY(-1px);
+}
+
+.chq-file-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.chq-sample-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.chq-sample-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--chq-text-dim);
+    font-family: var(--chq-font-mono);
+    letter-spacing: 0.5px;
+    margin-right: 4px;
+}
+
+.chq-sample-btn {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--chq-border);
+    background: var(--chq-bg-surface-elevated);
+    color: var(--chq-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--chq-font-body);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.chq-sample-btn:hover {
+    border-color: var(--chq-border-bright);
+    color: var(--chq-text-main);
+}
+
+.chq-sample-btn.active {
+    border-color: var(--chq-accent);
+    background: var(--chq-accent-soft);
+    color: var(--chq-accent);
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   2-COLUMN WORKSPACE
+   ========================================================================== */
+.chq-workspace-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* Viewer Card */
+.chq-viewer-card {
+    background: var(--chq-bg-surface);
+    border: 1px solid var(--chq-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+}
+
+.chq-card-head {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--chq-border);
+    background: var(--chq-bg-subtle);
+}
+
+.chq-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--chq-font-heading);
+    letter-spacing: -0.2px;
+}
+
+.chq-telemetry-badge {
+    font-size: 11px;
+    font-family: var(--chq-font-mono);
+    font-weight: 600;
+    color: var(--chq-green);
+    background: var(--chq-green-soft);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.chq-canvas-viewport {
+    position: relative;
+    width: 100%;
+    background: #090a0d;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    min-height: 380px;
+    padding: 12px;
+}
+
+.chq-preview-img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-sm);
+    user-select: none;
+}
+
+.chq-crop-hint {
+    padding: 10px 18px;
+    background: var(--chq-bg-subtle);
+    border-top: 1px solid var(--chq-border);
+    font-size: 11.5px;
+    color: var(--chq-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--chq-font-mono);
+}
+
+/* Right Side: Extraction & Telemetry */
+.chq-telemetry-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.chq-field-card {
+    background: var(--chq-bg-surface);
+    border: 1px solid var(--chq-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-subtle);
+    transition: border-color 0.15s ease;
+}
+
+.chq-field-card:hover {
+    border-color: var(--chq-border-bright);
+}
+
+.chq-field-card.active-highlight {
+    border-color: var(--chq-accent);
+}
+
+.chq-field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.chq-field-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--chq-accent);
+    font-family: var(--chq-font-mono);
+    text-transform: uppercase;
+}
+
+.chq-field-count {
+    font-size: 10px;
+    font-family: var(--chq-font-mono);
+    color: var(--chq-text-dim);
+}
+
+.chq-field-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--chq-font-mono);
+    letter-spacing: 0.5px;
+    color: var(--chq-text-main);
+    margin-bottom: 10px;
+    word-break: break-all;
+}
+
+/* Segmented Character Chips */
+.chq-chips-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.chq-char-chip {
+    width: 32px;
+    height: 38px;
+    background: var(--chq-bg-surface-elevated);
+    border: 1px solid var(--chq-border-bright);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.chq-char-chip:hover {
+    border-color: var(--chq-accent);
+    background: var(--chq-accent-soft);
+    transform: translateY(-1px);
+}
+
+.chq-chip-glyph {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--chq-font-mono);
+    color: var(--chq-text-main);
+}
+
+.chq-char-chip:hover .chq-chip-glyph {
+    color: var(--chq-accent);
+}
+
+.chq-chip-conf {
+    font-size: 8px;
+    color: var(--chq-text-dim);
+    font-family: var(--chq-font-mono);
+}
+
+/* Character Inspector */
+.chq-char-inspector-box {
+    background: var(--chq-bg-subtle);
+    border: 1px solid var(--chq-border-bright);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.chq-insp-thumb {
+    width: 48px;
+    height: 48px;
+    background: #000;
+    border: 1px solid var(--chq-border-bright);
+    border-radius: var(--radius-sm);
+    image-rendering: pixelated;
+    display: block;
+}
+
+.chq-insp-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    font-family: var(--chq-font-mono);
+}
+
+/* CTS-2010 Validation List */
+.chq-validation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chq-val-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    background: var(--chq-bg-subtle);
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+}
+
+.chq-val-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--chq-font-mono);
+}
+
+.chq-val-badge.PASS {
+    background: var(--chq-green-soft);
+    color: var(--chq-green);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.chq-val-badge.WARN {
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--chq-amber);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.chq-val-badge.INFO {
+    background: rgba(212, 151, 79, 0.12);
+    color: var(--chq-sand);
+    border: 1px solid rgba(212, 151, 79, 0.3);
+}
+
+@media (max-width: 960px) {
+    .chq-workspace-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .chq-topbar {
+        padding: 0 16px;
+    }
+    .chq-toolbar-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .chq-sample-pills {
+        width: 100%;
+    }
+}

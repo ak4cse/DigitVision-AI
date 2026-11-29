@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1013">
+    <title>Neural Lab | DigitVision</title>
+    <!-- Non-generic typography: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='neural_lab.css') }}">
+</head>
+<body class="neural-lab-body">
+    <!-- TOP COMMAND BAR -->
+    <header class="nl-topbar">
+        <div class="nl-branding">
+            <a href="/" class="nl-brand-link" title="Return to Dashboard">
+                <span class="nl-brand-icon">D</span>
+                <div class="nl-brand-titles">
+                    <span class="nl-brand-name">DigitVision <span class="nl-cyan-text">Lab</span></span>
+                    <span class="nl-lab-tag">NEURAL LAB</span>
+                </div>
+            </a>
+            <div class="nl-model-status">
+                <span class="nl-status-pulse"></span>
+                <span class="nl-status-label">CNN ONLINE · MNIST</span>
+            </div>
+        </div>
+
+        <div class="nl-arch-ribbon" title="Active Model Pipeline Architecture">
+            <span class="nl-ribbon-tag">ARCHITECTURE</span>
+            <div class="nl-ribbon-flow">
+                <span class="nl-arch-step" data-target-stage="input">INPUT<small>28²</small></span>
+                <span class="nl-arch-arrow">→</span>
+                <span class="nl-arch-step" data-target-stage="conv1">CONV1<small>26²×32</small></span>
+                <span class="nl-arch-arrow">→</span>
+                <span class="nl-arch-step" data-target-stage="pool1">POOL1<small>13²×32</small></span>
+                <span class="nl-arch-arrow">→</span>
+                <span class="nl-arch-step" data-target-stage="conv2">CONV2<small>11²×64</small></span>
+                <span class="nl-arch-arrow">→</span>
+                <span class="nl-arch-step" data-target-stage="pool2">POOL2<small>5²×64</small></span>
+                <span class="nl-arch-arrow">→</span>
+                <span class="nl-arch-step" data-target-stage="flatten">FLATTEN<small>1600</small></span>
+                <span class="nl-arch-arrow">→</span>
+                <span class="nl-arch-step" data-target-stage="dense">DENSE<small>64</small></span>
+                <span class="nl-arch-arrow">→</span>
+                <span class="nl-arch-step" data-target-stage="softmax">SOFTMAX<small>10</small></span>
+            </div>
+        </div>
+
+        <div class="nl-top-actions">
+            <div class="nl-playback-cluster">
+                <button id="nlPlayPauseBtn" class="nl-icon-btn" title="Pause / Resume Simulation" disabled aria-label="Pause or Resume Simulation">
+                    <span id="nlPlayPauseIcon">⏸</span>
+                </button>
+                <button id="nlReplayBtn" class="nl-icon-btn" title="Replay Inference Simulation" disabled aria-label="Replay Inference Simulation">
+                    <span>↻</span>
+                </button>
+                <button id="nlSkipBtn" class="nl-icon-btn" title="Skip to Final Prediction" disabled aria-label="Skip to Final Prediction">
+                    <span>⏭</span>
+                </button>
+                <div class="nl-speed-selector" title="Simulation Speed">
+                    <button class="nl-speed-btn" data-speed="0.5">0.5x</button>
+                    <button class="nl-speed-btn active" data-speed="1.0">1x</button>
+                    <button class="nl-speed-btn" data-speed="2.0">2x</button>
+                </div>
+                <button id="nlResetBtn" class="nl-icon-btn nl-danger-btn" title="Reset View & Canvas" aria-label="Reset View & Canvas">
+                    <span>⟲</span>
+                </button>
+            </div>
+            <a href="/cheque" class="nl-btn-subtle" title="Open Bank Cheque Scanner">
+                <span>Cheque OCR</span>
+            </a>
+            <a href="/" class="nl-btn-subtle" title="Open Recognition Dashboard">
+                <span>Recognition</span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- MAIN VIEWPORT GRID: 3 ZONES -->
+    <main class="nl-main-grid">
+        <!-- ZONE B: LEFT COLUMN - INPUT & PREPROCESSED TENSOR -->
+        <aside class="nl-zone nl-input-zone">
+            <div class="nl-card-header">
+                <div class="nl-header-meta">
+                    <span class="nl-eyebrow">STAGE 00 / CAPTURE</span>
+                    <h2 class="nl-panel-title">Handwritten Input</h2>
+                </div>
+                <div class="nl-tab-toggles" role="tablist">
+                    <button id="nlTabCanvas" class="nl-tab-toggle active" role="tab" aria-selected="true">Canvas</button>
+                    <button id="nlTabTensor" class="nl-tab-toggle" role="tab" aria-selected="false">28×28 Grid</button>
+                </div>
+            </div>
+
+            <!-- View A: Interactive Drawing Canvas -->
+            <div id="nlCanvasContainer" class="nl-canvas-wrapper">
+                <canvas id="nlDrawingCanvas" width="280" height="280" aria-label="Draw handwritten digit here"></canvas>
+                <div id="nlCanvasGuide" class="nl-canvas-overlay-guide">
+                    <div class="nl-reticle"></div>
+                    <span class="nl-hint-text">Draw digit 0–9</span>
+                </div>
+            </div>
+
+            <!-- View B: Magnified 28x28 Pixel Grid Inspector -->
+            <div id="nlTensorContainer" class="nl-tensor-wrapper nl-hidden">
+                <div class="nl-pixel-grid-canvas-wrap">
+                    <canvas id="nlPixelGridCanvas" width="280" height="280" aria-label="Magnified 28x28 normalized pixel grid"></canvas>
+                    <div id="nlGridCrosshair" class="nl-grid-crosshair"></div>
+                </div>
+                <div class="nl-pixel-hover-readout" id="nlPixelReadout">
+                    <span>X: <strong id="nlPixelCoordX">—</strong></span>
+                    <span>Y: <strong id="nlPixelCoordY">—</strong></span>
+                    <span>Val: <strong id="nlPixelIntensity" class="nl-cyan-text">—</strong></span>
+                </div>
+            </div>
+
+            <div class="nl-input-controls">
+                <button id="nlClearCanvasBtn" class="nl-btn nl-btn-secondary" type="button">Clear</button>
+                <button id="nlRunInferenceBtn" class="nl-btn nl-btn-primary nl-glow-btn" type="button">
+                    <span class="nl-btn-icon">⚡</span>
+                    <span class="nl-btn-label">Run Neural Inference</span>
+                </button>
+            </div>
+
+            <div id="nlInputNotice" class="nl-notice-bar" role="status" aria-live="polite">
+                <span id="nlNoticeIcon" class="nl-notice-icon">ℹ</span>
+                <span id="nlNoticeText">Draw any single digit in the center reticle.</span>
+            </div>
+
+            <!-- Preprocessed 28x28 Snapshot Preview -->
+            <div class="nl-preproc-telemetry">
+                <div class="nl-telemetry-heading">
+                    <span>PREPROCESSED MNIST MATRIX</span>
+                    <span class="nl-tag-mono">28×28×1</span>
+                </div>
+                <div class="nl-preproc-content">
+                    <div class="nl-thumbnail-box">
+                        <img id="nlPreprocPreviewImg" alt="Preprocessed 28x28 digit" class="nl-preproc-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect width='28' height='28' fill='%23050814'/%3E%3C/svg%3E">
+                        <span class="nl-thumbnail-tag">Input</span>
+                    </div>
+                    <div class="nl-telemetry-stats">
+                        <div class="nl-stat-row">
+                            <span class="nl-stat-lbl">Active Pixels:</span>
+                            <span id="nlStatActivePixels" class="nl-stat-val">—</span>
+                        </div>
+                        <div class="nl-stat-row">
+                            <span class="nl-stat-lbl">Intensity Mean:</span>
+                            <span id="nlStatIntensityMean" class="nl-stat-val">—</span>
+                        </div>
+                        <div class="nl-stat-row">
+                            <span class="nl-stat-lbl">Inference Latency:</span>
+                            <span id="nlStatLatency" class="nl-stat-val nl-cyan-text">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ZONE C: CENTER - NEURAL NETWORK HIGHWAY -->
+        <section class="nl-zone nl-highway-zone">
+            <div class="nl-highway-header">
+                <div class="nl-highway-title-cluster">
+                    <span class="nl-eyebrow">STAGE 01–08 / PROPAGATION</span>
+                    <h2 class="nl-panel-title">Layer-by-Layer Activation Pipeline</h2>
+                </div>
+                <div class="nl-stage-indicator" id="nlStageIndicator">
+                    <span class="nl-indicator-dot"></span>
+                    <span id="nlStageText">Awaiting inference...</span>
+                </div>
+            </div>
+
+            <!-- Scrollable / Fit Interactive Pipeline -->
+            <div class="nl-highway-track" id="nlHighwayTrack">
+                <!-- Visual Connection Beams (SVG Layer) -->
+                <svg id="nlHighwaySvg" class="nl-highway-connections" xmlns="http://www.w3.org/2000/svg"></svg>
+
+                <div class="nl-stages-container" id="nlStagesContainer">
+                    <!-- STAGE 0: INPUT -->
+                    <div class="nl-stage-card" data-stage="input" id="stageCard_input">
+                        <div class="nl-stage-badge">01. INPUT TENSOR</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-stage-graphic-wrap">
+                                <canvas id="nlStageCanvas_input" width="84" height="84" class="nl-stage-main-canvas"></canvas>
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">28 × 28 × 1</span>
+                                <span class="nl-meta-type">Normalized Matrix</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nl-flow-node" id="node_c1"><div class="nl-pulse-ring"></div></div>
+
+                    <!-- STAGE 1: CONV 1 -->
+                    <div class="nl-stage-card" data-stage="conv1" id="stageCard_conv1">
+                        <div class="nl-stage-badge">02. CONV 1 (ReLU)</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-feature-tiles-grid" id="grid_conv1">
+                                <!-- 16 Feature Tiles injected here -->
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">26 × 26 × 32</span>
+                                <span class="nl-meta-type">16 Peak Feature Maps</span>
+                            </div>
+                        </div>
+                        <div class="nl-stage-scanline" id="scan_conv1"></div>
+                    </div>
+
+                    <div class="nl-flow-node" id="node_p1"><div class="nl-pulse-ring"></div></div>
+
+                    <!-- STAGE 2: POOL 1 -->
+                    <div class="nl-stage-card" data-stage="pool1" id="stageCard_pool1">
+                        <div class="nl-stage-badge">03. MAX POOL 1</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-feature-tiles-grid nl-pool-grid" id="grid_pool1">
+                                <!-- 16 Feature Tiles at 13x13 -->
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">13 × 13 × 32</span>
+                                <span class="nl-meta-type">2×2 Spatial Reduction</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nl-flow-node" id="node_c2"><div class="nl-pulse-ring"></div></div>
+
+                    <!-- STAGE 3: CONV 2 -->
+                    <div class="nl-stage-card" data-stage="conv2" id="stageCard_conv2">
+                        <div class="nl-stage-badge">04. CONV 2 (ReLU)</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-feature-tiles-grid" id="grid_conv2">
+                                <!-- 16 Feature Tiles at 11x11 -->
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">11 × 11 × 64</span>
+                                <span class="nl-meta-type">High-Level Filters</span>
+                            </div>
+                        </div>
+                        <div class="nl-stage-scanline" id="scan_conv2"></div>
+                    </div>
+
+                    <div class="nl-flow-node" id="node_p2"><div class="nl-pulse-ring"></div></div>
+
+                    <!-- STAGE 4: POOL 2 -->
+                    <div class="nl-stage-card" data-stage="pool2" id="stageCard_pool2">
+                        <div class="nl-stage-badge">05. MAX POOL 2</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-feature-tiles-grid nl-pool-grid" id="grid_pool2">
+                                <!-- 16 Feature Tiles at 5x5 -->
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">5 × 5 × 64</span>
+                                <span class="nl-meta-type">Compact 5² Latents</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nl-flow-node" id="node_flat"><div class="nl-pulse-ring"></div></div>
+
+                    <!-- STAGE 5: FLATTEN -->
+                    <div class="nl-stage-card" data-stage="flatten" id="stageCard_flatten">
+                        <div class="nl-stage-badge">06. FLATTEN</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-flatten-strip-wrap">
+                                <div class="nl-flatten-bins-strip" id="flattenBinsStrip">
+                                    <!-- 64 Sampled Bins rendered here -->
+                                </div>
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">1,600 Elements</span>
+                                <span class="nl-meta-type">2D → 1D Vector Unroll</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nl-flow-node" id="node_dense"><div class="nl-pulse-ring"></div></div>
+
+                    <!-- STAGE 6: DENSE -->
+                    <div class="nl-stage-card" data-stage="dense" id="stageCard_dense">
+                        <div class="nl-stage-badge">07. DENSE (ReLU)</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-dense-nodes-matrix" id="denseNodesMatrix">
+                                <!-- 64 Neurons rendered as interactive glowing circles -->
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">64 Neurons</span>
+                                <span class="nl-meta-type">Fully Connected Layer</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nl-flow-node" id="node_soft"><div class="nl-pulse-ring"></div></div>
+
+                    <!-- STAGE 7: SOFTMAX -->
+                    <div class="nl-stage-card" data-stage="softmax" id="stageCard_softmax">
+                        <div class="nl-stage-badge">08. SOFTMAX PROBABILITY</div>
+                        <div class="nl-stage-body">
+                            <div class="nl-softmax-nodes-list" id="softmaxNodesList">
+                                <!-- 10 Output nodes (0-9) -->
+                            </div>
+                            <div class="nl-stage-meta">
+                                <span class="nl-meta-dim">10 Output Nodes</span>
+                                <span class="nl-meta-type">Class Likelihood</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nl-highway-footer">
+                <span class="nl-footer-tip">💡 Click on any layer stage above to inspect its real activations and channel statistics.</span>
+            </div>
+        </section>
+
+        <!-- ZONE D & E: RIGHT COLUMN - INSPECTION PANEL & FINAL DECISION -->
+        <aside class="nl-zone nl-inspector-zone">
+            <!-- ZONE D: LIVE LAYER INSPECTION -->
+            <div class="nl-subcard nl-layer-inspector-card">
+                <div class="nl-card-header">
+                    <div class="nl-header-meta">
+                        <span class="nl-eyebrow" id="nlInspEyebrow">STAGE TELEMETRY</span>
+                        <h2 class="nl-panel-title" id="nlInspTitle">Layer Inspector</h2>
+                    </div>
+                    <span class="nl-badge-cyan" id="nlInspTypeTag">Conv2D</span>
+                </div>
+
+                <div class="nl-insp-body">
+                    <div class="nl-insp-stats-grid">
+                        <div class="nl-stat-cell">
+                            <span class="nl-stat-cell-lbl">Shape</span>
+                            <strong id="nlInspShape" class="nl-stat-cell-val">—</strong>
+                        </div>
+                        <div class="nl-stat-cell">
+                            <span class="nl-stat-cell-lbl">Parameters</span>
+                            <strong id="nlInspParams" class="nl-stat-cell-val">—</strong>
+                        </div>
+                        <div class="nl-stat-cell">
+                            <span class="nl-stat-cell-lbl">Raw Max</span>
+                            <strong id="nlInspMax" class="nl-stat-cell-val nl-cyan-text">—</strong>
+                        </div>
+                        <div class="nl-stat-cell">
+                            <span class="nl-stat-cell-lbl">Sparsity</span>
+                            <strong id="nlInspSparsity" class="nl-stat-cell-val">—</strong>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Layer Detail Visualizer -->
+                    <div class="nl-insp-detail-container" id="nlInspDetailContainer">
+                        <div class="nl-empty-insp-msg">
+                            Run inference or select a layer along the highway to view full intermediate tensors.
+                        </div>
+                    </div>
+
+                    <div class="nl-insp-disclaimer">
+                        <span>Values: Exact Keras tensor outputs. Display tiles are contrast-scaled for visual clarity.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ZONE E: FINAL PREDICTION MATRIX -->
+            <div class="nl-subcard nl-prediction-card">
+                <div class="nl-card-header">
+                    <div class="nl-header-meta">
+                        <span class="nl-eyebrow">FINAL OUTPUT / DECISION</span>
+                        <h2 class="nl-panel-title">Model Classification</h2>
+                    </div>
+                    <span class="nl-badge-model" id="nlWinnerBadge">SOFTMAX</span>
+                </div>
+
+                <div class="nl-decision-hero">
+                    <div class="nl-predicted-number-wrap">
+                        <div class="nl-predicted-number" id="nlPredictedDigit">—</div>
+                        <span class="nl-predicted-sub">PREDICTED DIGIT</span>
+                    </div>
+
+                    <div class="nl-confidence-gauge-wrap">
+                        <div class="nl-confidence-headline">
+                            <span>Confidence</span>
+                            <strong id="nlConfidencePct" class="nl-cyan-text">—</strong>
+                        </div>
+                        <div class="nl-gauge-track">
+                            <div id="nlConfidenceFill" class="nl-gauge-fill"></div>
+                        </div>
+                        <p class="nl-confidence-note" id="nlConfidenceNote">Draw a digit and initiate inference.</p>
+                    </div>
+                </div>
+
+                <!-- 10 Class Probability Bars -->
+                <div class="nl-probabilities-wrapper">
+                    <div class="nl-probs-header">
+                        <span>Class Distribution</span>
+                        <span>0–9 Softmax</span>
+                    </div>
+                    <div class="nl-probs-list" id="nlProbsList">
+                        <!-- 10 rows generated dynamically -->
+                    </div>
+                </div>
+
+                <div class="nl-honest-disclaimer">
+                    <span>* Softmax output represents the model's conditional probability distribution over MNIST digit classes.</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script src="{{ url_for('static', filename='neural_lab.js') }}"></script>
+</body>
+</html>

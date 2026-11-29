@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1013">
+    <title>Cheque OCR & Verification | DigitVision</title>
+    <!-- Non-generic typography: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='cheque_scanner.css') }}">
+</head>
+<body class="cheque-scanner-body">
+
+    <!-- Top Navigation Bar -->
+    <header class="chq-topbar">
+        <a class="chq-brand-wrap" href="/">
+            <div class="chq-brand-icon">D</div>
+            <div class="chq-brand-title">DigitVision <span class="accent">Lab</span></div>
+            <span class="chq-badge-tag">FINANCIAL OCR</span>
+        </a>
+
+        <nav class="chq-nav-actions" aria-label="Main navigation">
+            <a href="/" class="chq-nav-btn">Recognition</a>
+            <a href="/cheque" class="chq-nav-btn primary">Cheque OCR</a>
+            <a href="/simulation" class="chq-nav-btn">Neural Lab</a>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="chq-container">
+        <!-- Decluttered Hero Section -->
+        <section class="chq-hero">
+            <span class="chq-eyebrow">Document Intelligence</span>
+            <h1>Bank Cheque OCR & Verification</h1>
+            <p>
+                Extract handwritten amounts, dates, payee names, and account numbers using deep EMNIST alphanumeric neural networks with CTS-2010 validation.
+            </p>
+        </section>
+
+        <!-- Upload & Sample Switcher Toolbar -->
+        <section class="chq-toolbar-card">
+            <div class="chq-upload-cta">
+                <label class="chq-file-btn" for="chqFileInput">
+                    <span>Upload Cheque</span>
+                    <input type="file" id="chqFileInput" accept="image/*">
+                </label>
+            </div>
+
+            <div class="chq-sample-pills">
+                <span class="chq-sample-label">SAMPLES:</span>
+                <button type="button" class="chq-sample-btn active" data-sample="cheque_sbi.png">SBI (₹75k)</button>
+                <button type="button" class="chq-sample-btn" data-sample="cheque_hdfc.png">HDFC (₹1.25L)</button>
+                <button type="button" class="chq-sample-btn" data-sample="cheque_icici.png">ICICI (₹48.5k)</button>
+                <button type="button" class="chq-sample-btn" data-sample="cheque_real_sbi.png">Real SBI Photo (₹1k)</button>
+            </div>
+        </section>
+
+        <!-- 2-Column Main Workspace -->
+        <div class="chq-workspace-grid">
+            <!-- Left: Document Viewer with Annotated Bounding Boxes -->
+            <section class="chq-viewer-card">
+                <div class="chq-card-head">
+                    <span class="chq-card-title">Document Detection Canvas</span>
+                    <span id="chqScanStatus" class="chq-telemetry-badge">Ready</span>
+                </div>
+
+                <div class="chq-canvas-viewport">
+                    <img id="chqPreviewImg" class="chq-preview-img" alt="Cheque Document Preview" />
+                </div>
+
+                <div class="chq-crop-hint">
+                    <span>Inference Latency: <strong id="chqLatencyVal" style="color: var(--chq-accent);">0 ms</strong></span>
+                    <span>Fields & Characters Segmented</span>
+                </div>
+            </section>
+
+            <!-- Right: Field Extraction & Character Inspector -->
+            <section class="chq-telemetry-col">
+                <!-- Overall Verification Status Card -->
+                <div class="chq-field-card">
+                    <div class="chq-field-header">
+                        <span class="chq-field-label">CTS-2010 Compliance & Confidence</span>
+                        <span id="chqOverallConf" class="chq-telemetry-badge">0% CONFIDENCE</span>
+                    </div>
+                    <div id="chqValidationList" class="chq-validation-list">
+                        <!-- Validation flags rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Extracted Fields Cards -->
+                <div id="chqFieldsContainer" class="chq-fields-container" style="display: flex; flex-direction: column; gap: 14px;">
+                    <!-- Populated dynamically: Amount, Date, Payee, Account No, Cheque No -->
+                </div>
+
+                <!-- Interactive Single Character Inspector Box -->
+                <div id="chqCharInspectorBox" class="chq-char-inspector-box" style="display: none;">
+                    <img id="chqInspThumb" class="chq-insp-thumb" alt="Character Crop" />
+                    <div class="chq-insp-meta">
+                        <strong id="chqInspChar" style="color: var(--chq-accent); font-size: 13px;">Detected: -</strong>
+                        <span id="chqInspConf" style="color: var(--chq-text-muted);">Field: -</span>
+                        <span id="chqInspCandidates" style="color: var(--chq-green);"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='cheque_scanner.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# DigitVision AI - Core Dependencies
+flask>=3.0.0
+gunicorn>=21.2.0
+tensorflow>=2.16.0
+opencv-python-headless>=4.8.0; platform_system != "Windows"
+opencv-python>=4.8.0; platform_system == "Windows"
+pillow>=10.0.0
+numpy>=1.26.0
+winocr>=0.0.15; platform_system == "Windows"
+
+# Documentation & Presentation Generation
+python-docx>=1.1.0
+python-pptx>=1.0.0
+matplotlib>=3.8.0

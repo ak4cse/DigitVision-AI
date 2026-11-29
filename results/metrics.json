@@ -1,0 +1,9 @@
+{
+    "test_accuracy": 0.9901,
+    "test_loss": 0.03230557590723038,
+    "macro_precision": 0.9902080457835973,
+    "macro_recall": 0.9899292343139402,
+    "macro_f1": 0.9900400821043922,
+    "test_samples": 10000,
+    "epochs_trained": 8
+}

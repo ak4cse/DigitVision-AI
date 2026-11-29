@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1013">
+    <title>DigitVision — Handwritten Recognition</title>
+    <!-- Non-generic typography: Space Grotesk (display/headings), Plus Jakarta Sans (body), JetBrains Mono (metrics) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="brand-icon">D</span>
+            <span>DigitVision <span class="accent">Lab</span></span>
+        </a>
+
+        <!-- Streamlined, clean navigation without neon emojis or noisy badges -->
+        <div class="topbar-right">
+            <nav class="topbar-nav" aria-label="Main navigation">
+                <a href="/" class="nav-link active">Recognition</a>
+                <a href="/cheque" class="nav-link">Cheque OCR</a>
+                <a href="/simulation" class="nav-link">Neural Lab</a>
+            </nav>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>MODEL ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Decluttered hero: clean typography, no tacky gradients or intrusive promotional banners -->
+        <section class="hero">
+            <span class="eyebrow">Convolutional Vision</span>
+            <h1>Handwritten Recognition</h1>
+            <p class="subtitle">
+                Draw a numeral or alphanumeric character below to inspect real-time neural classification and confidence scores.
+            </p>
+        </section>
+
+        <!-- Two-column interactive workbench -->
+        <section class="workspace">
+            <!-- Left: Drawing Input -->
+            <article class="panel drawing-panel">
+                <div class="panel-heading">
+                    <h2 id="drawHeading">Draw a digit</h2>
+                    <span class="small-tag" id="inputDomainTag">0–9</span>
+                </div>
+
+                <!-- Clean mode toggle -->
+                <div class="mode-selector" id="canvasModeSelector" role="tablist">
+                    <button type="button" class="mode-btn active" data-mode="digit" role="tab" aria-selected="true">Digits (0–9)</button>
+                    <button type="button" class="mode-btn" data-mode="alphanumeric" role="tab" aria-selected="false">Alphanumeric (0–9, A–Z)</button>
+                </div>
+
+                <div class="canvas-wrap">
+                    <canvas id="drawingCanvas" width="280" height="280"
+                            aria-label="Drawing area for handwritten character"></canvas>
+                    <span class="canvas-hint" id="canvasHint">Draw inside box</span>
+                </div>
+
+                <div class="canvas-actions">
+                    <button id="clearBtn" class="button button-secondary" type="button">
+                        Clear
+                    </button>
+                    <button id="predictBtn" class="button button-primary" type="button">
+                        Recognize digit →
+                    </button>
+                </div>
+                <p class="helper-text">Centered single strokes yield highest confidence.</p>
+                <p id="message" class="message" role="status" aria-live="polite"></p>
+            </article>
+
+            <!-- Right: Prediction Output -->
+            <article class="panel result-panel">
+                <div class="panel-heading">
+                    <h2>Prediction</h2>
+                    <span class="small-tag">CNN · 28×28</span>
+                </div>
+
+                <div class="result-display">
+                    <div class="predicted-digit" id="predictedDigit">—</div>
+                    <p class="result-label" id="resultLabel">Awaiting input</p>
+                    <div class="confidence-row">
+                        <span>Confidence</span>
+                        <strong id="confidenceValue">—</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div id="confidenceBar" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="probability-heading">
+                    <h3>Class Probabilities</h3>
+                    <span>Top Classes</span>
+                </div>
+                <div id="probabilities" class="probability-list">
+                    <p class="empty-state">Submit a drawing to inspect probability breakdown.</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- Clean, decluttered model metrics -->
+        <section class="metrics-section">
+            <div class="section-heading">
+                <h2>Model Performance</h2>
+                <span class="section-note">Evaluated on held-out test split</span>
+            </div>
+
+            <div class="metrics-grid">
+                <article class="metric-card">
+                    <span class="metric-label">Test Accuracy</span>
+                    <strong id="accuracyMetric">—</strong>
+                    <span class="metric-caption">Top-1 accuracy</span>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Macro F1 Score</span>
+                    <strong id="f1Metric">—</strong>
+                    <span class="metric-caption">Balanced class score</span>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Loss</span>
+                    <strong id="lossMetric">—</strong>
+                    <span class="metric-caption">Cross-entropy</span>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Test Samples</span>
+                    <strong id="samplesMetric">—</strong>
+                    <span class="metric-caption">Held-out dataset</span>
+                </article>
+            </div>
+            <p id="metricsMessage"></p>
+        </section>
+
+        <!-- Streamlined Pipeline Info -->
+        <section class="method-strip">
+            <h2>Processing Pipeline</h2>
+            <div class="method-steps">
+                <div class="method-step">
+                    <span>01</span>
+                    <strong>Capture</strong>
+                    <p>Vector ink rasterization</p>
+                </div>
+                <div class="method-step">
+                    <span>02</span>
+                    <strong>Preprocess</strong>
+                    <p>Center bounding box to 28×28</p>
+                </div>
+                <div class="method-step">
+                    <span>03</span>
+                    <strong>Classify</strong>
+                    <p>Convolutional feature extraction</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>DigitVision AI Laboratory</span>
+        <span>MNIST & EMNIST Neural Classifier</span>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
