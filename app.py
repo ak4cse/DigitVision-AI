@@ -1,9 +1,14 @@
 import json
 import os
-from flask import Flask, jsonify, render_template, request
+import threading
 
-from neural_inspector import NeuralInspectionEngine, preprocess_digit_image
-from cheque_scanner import ChequeScannerEngine, EMNIST_MAPPING
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "1")
+os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
+
+from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
@@ -11,16 +16,42 @@ MODEL_PATH = "models/digitvision.keras"
 METRICS_PATH = "results/metrics.json"
 EMNIST_METRICS_PATH = "results/metrics_emnist.json"
 
-# Load model and initialize neural inspection pipeline once at startup
-print("[DigitVision AI] Loading neural inspection engine...")
-neural_engine = NeuralInspectionEngine(MODEL_PATH)
-model = neural_engine.model
-print("[DigitVision AI] Neural inspection engine ready.")
+_engine_lock = threading.Lock()
+_cheque_lock = threading.Lock()
+_neural_engine = None
+_cheque_scanner = None
 
-# Initialize Bank Cheque OCR & Verification Engine
-print("[DigitVision AI] Loading Cheque Scanner Engine...")
-cheque_scanner = ChequeScannerEngine()
-print("[DigitVision AI] Cheque Scanner Engine ready.")
+
+def get_neural_engine():
+    """Lazy-loads the MNIST neural inspection engine on first use."""
+    global _neural_engine
+    if _neural_engine is None:
+        with _engine_lock:
+            if _neural_engine is None:
+                from neural_inspector import NeuralInspectionEngine
+                print("[DigitVision AI] Loading neural inspection engine...")
+                _neural_engine = NeuralInspectionEngine(MODEL_PATH)
+                print("[DigitVision AI] Neural inspection engine ready.")
+    return _neural_engine
+
+
+def get_cheque_scanner():
+    """Lazy-loads the Bank Cheque OCR & EMNIST engine on first use."""
+    global _cheque_scanner
+    if _cheque_scanner is None:
+        with _cheque_lock:
+            if _cheque_scanner is None:
+                from cheque_scanner import ChequeScannerEngine
+                print("[DigitVision AI] Loading Cheque Scanner Engine...")
+                _cheque_scanner = ChequeScannerEngine()
+                print("[DigitVision AI] Cheque Scanner Engine ready.")
+    return _cheque_scanner
+
+
+@app.route("/healthz")
+def healthz():
+    """Lightweight health check endpoint for cloud hosting."""
+    return jsonify({"status": "ok"})
 
 
 @app.route("/")
@@ -32,7 +63,7 @@ def home():
 @app.route("/simulation")
 def simulation():
     """Renders the cinematic Neural Lab single-screen interactive visualizer."""
-    model_summary = neural_engine.get_summary()
+    model_summary = get_neural_engine().get_summary()
     return render_template("neural_lab.html", model_summary=model_summary)
 
 
@@ -116,7 +147,7 @@ def scan_cheque():
         if not image_data:
             return jsonify({"error": "No cheque image provided."}), 400
 
-        result = cheque_scanner.scan_cheque(image_data, custom_crop_box=custom_box)
+        result = get_cheque_scanner().scan_cheque(image_data, custom_crop_box=custom_box)
         return jsonify(result)
 
     except ValueError as val_err:
@@ -130,7 +161,7 @@ def scan_cheque():
 def model_info():
     """Returns static architecture metadata and layer specifications."""
     try:
-        return jsonify(neural_engine.get_summary())
+        return jsonify(get_neural_engine().get_summary())
     except Exception:
         app.logger.exception("Failed to retrieve model info")
         return jsonify({"error": "Failed to retrieve model info"}), 500
@@ -144,6 +175,8 @@ def predict():
     Uses the same verified preprocessing as Neural Lab.
     """
     try:
+        from neural_inspector import preprocess_digit_image
+
         payload = request.get_json(silent=True) or {}
         image_data = payload.get("image", "")
         mode = payload.get("mode", "digit")
@@ -156,42 +189,46 @@ def predict():
         except ValueError as val_err:
             return jsonify({"error": str(val_err)}), 400
 
-        if mode == "alphanumeric" and cheque_scanner.emnist_model is not None:
-            probabilities = cheque_scanner.emnist_model.predict(pixels, verbose=0)[0]
-            best_idx = int(probabilities.argmax())
-            char_symbol = EMNIST_MAPPING.get(best_idx, str(best_idx))
-            
-            # Top 10 predictions for chart
-            top_indices = probabilities.argsort()[::-1][:10]
-            top_classes = [
-                {
-                    "class": EMNIST_MAPPING.get(int(idx), str(idx)),
-                    "probability": round(float(probabilities[idx]) * 100, 2),
-                }
-                for idx in top_indices
-            ]
+        if mode == "alphanumeric":
+            scanner = get_cheque_scanner()
+            if scanner.emnist_model is not None:
+                from cheque_scanner import EMNIST_MAPPING
+                probabilities = scanner.emnist_model(pixels, training=False).numpy()[0]
+                best_idx = int(probabilities.argmax())
+                char_symbol = EMNIST_MAPPING.get(best_idx, str(best_idx))
 
-            return jsonify({
-                "mode": "alphanumeric",
-                "digit": char_symbol,
-                "character": char_symbol,
-                "confidence": round(float(probabilities[best_idx]) * 100, 2),
-                "probabilities": [round(float(p) * 100, 2) for p in probabilities[:10]],
-                "top_classes": top_classes,
-            })
-        else:
-            probabilities = model.predict(pixels, verbose=0)[0]
-            digit = int(probabilities.argmax())
-
-            return jsonify({
-                "mode": "digit",
-                "digit": digit,
-                "character": str(digit),
-                "confidence": round(float(probabilities[digit]) * 100, 2),
-                "probabilities": [
-                    round(float(p) * 100, 2) for p in probabilities
+                # Top 10 predictions for chart
+                top_indices = probabilities.argsort()[::-1][:10]
+                top_classes = [
+                    {
+                        "class": EMNIST_MAPPING.get(int(idx), str(idx)),
+                        "probability": round(float(probabilities[idx]) * 100, 2),
+                    }
+                    for idx in top_indices
                 ]
-            })
+
+                return jsonify({
+                    "mode": "alphanumeric",
+                    "digit": char_symbol,
+                    "character": char_symbol,
+                    "confidence": round(float(probabilities[best_idx]) * 100, 2),
+                    "probabilities": [round(float(p) * 100, 2) for p in probabilities[:10]],
+                    "top_classes": top_classes,
+                })
+
+        digit_model = get_neural_engine().model
+        probabilities = digit_model(pixels, training=False).numpy()[0]
+        digit = int(probabilities.argmax())
+
+        return jsonify({
+            "mode": "digit",
+            "digit": digit,
+            "character": str(digit),
+            "confidence": round(float(probabilities[digit]) * 100, 2),
+            "probabilities": [
+                round(float(p) * 100, 2) for p in probabilities
+            ]
+        })
 
     except Exception:
         app.logger.exception("Prediction failed")
@@ -213,7 +250,7 @@ def inspect():
             return jsonify({"error": "Please draw a digit first"}), 400
 
         try:
-            inspection_results = neural_engine.inspect_inference(image_data)
+            inspection_results = get_neural_engine().inspect_inference(image_data)
         except ValueError as val_err:
             return jsonify({"error": str(val_err)}), 400
 
