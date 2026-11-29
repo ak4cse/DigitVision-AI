@@ -163,6 +163,19 @@ predictBtn.addEventListener("click", async () => {
     message.textContent = "The model is analyzing your handwriting.";
     message.classList.remove("error");
 
+    const warmupMessages = [
+        "Servers heating up (first prediction takes ~30–35s)...",
+        "Loading TensorFlow neural network weights...",
+        "Initializing CNN layers for inference...",
+        "Almost ready — processing your handwriting..."
+    ];
+    let msgIndex = 0;
+    const statusTimer = setInterval(() => {
+        if (msgIndex < warmupMessages.length) {
+            message.textContent = warmupMessages[msgIndex++];
+        }
+    }, 6000);
+
     try {
         const response = await fetch("/api/predict", {
             method: "POST",
@@ -195,6 +208,7 @@ predictBtn.addEventListener("click", async () => {
             "Could not connect to the model. Check that Flask is running.";
         message.classList.add("error");
     } finally {
+        clearInterval(statusTimer);
         predictBtn.disabled = false;
         predictBtn.innerHTML = `${currentMode === 'alphanumeric' ? 'Recognize character' : 'Recognize digit'} <span aria-hidden='true'> →</span>`;
     }
