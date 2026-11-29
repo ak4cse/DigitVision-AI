@@ -13,8 +13,10 @@
 
 ## Live Preview & Repository
 
+- **Live Demo:** [https://digitvision-ai-ihmk.onrender.com](https://digitvision-ai-ihmk.onrender.com)
 - **GitHub Repository:** [https://github.com/ak4cse/DigitVision-AI](https://github.com/ak4cse/DigitVision-AI)
-- **Live Demo:** _Deploying... (link will be updated shortly)_
+
+> _Note: Hosted on Render's free tier — the first request after inactivity may take ~30–60 seconds to wake up._
 
 ---
 
