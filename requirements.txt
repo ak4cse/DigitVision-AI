@@ -1,7 +1,8 @@
 # DigitVision AI - Core Dependencies
 flask>=3.0.0
 gunicorn>=21.2.0
-tensorflow>=2.16.0
+tensorflow-cpu>=2.16.0; platform_system != "Windows"
+tensorflow>=2.16.0; platform_system == "Windows"
 opencv-python-headless>=4.8.0; platform_system != "Windows"
 opencv-python>=4.8.0; platform_system == "Windows"
 pillow>=10.0.0
